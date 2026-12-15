@@ -1,1 +1,70 @@
+const int eyeButton = 2;
+const int characterButton = 3;
+const int starButton = 4;
 
+const int led = 9;
+
+// Previous button states
+int lastEyeState = HIGH;
+int lastCharacterState = HIGH;
+int lastStarState = HIGH;
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(eyeButton, INPUT_PULLUP);
+  pinMode(characterButton, INPUT_PULLUP);
+  pinMode(starButton, INPUT_PULLUP);
+
+  pinMode(led, OUTPUT);
+  digitalWrite(led, LOW);
+}
+
+void loop() {
+
+  // Read the buttons
+  int eyeState = digitalRead(eyeButton);
+  int characterState = digitalRead(characterButton);
+  int starState = digitalRead(starButton);
+
+  // Eye button pressed
+  if (eyeState == LOW && lastEyeState == HIGH) {
+    Serial.println("1");
+  }
+
+  // Character button pressed
+  if (characterState == LOW &&
+      lastCharacterState == HIGH) {
+    Serial.println("2");
+  }
+
+  // Star button pressed
+  if (starState == LOW && lastStarState == HIGH) {
+    Serial.println("3");
+
+    // Turn off LED when resetting
+    digitalWrite(led, LOW);
+  }
+
+  // Save the button states
+  lastEyeState = eyeState;
+  lastCharacterState = characterState;
+  lastStarState = starState;
+
+  // Receive data from p5.js
+  while (Serial.available() > 0) {
+
+    char incoming = Serial.read();
+
+    if (incoming == 'L') {
+      digitalWrite(led, HIGH);
+    }
+
+    if (incoming == 'S') {
+      digitalWrite(led, LOW);
+    }
+  }
+
+  // Basic button debounce
+  delay(30);
+}
